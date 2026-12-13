@@ -1,9 +1,9 @@
 # Feature Control: Hosted
 
-> Host on your own network.  Buy it once and keep it forever.
+> Host on your own network. Take full control of access and availability.
 
-- **Postgres Server Optional**: Sometimes you just can't beat Sqlite
-- **Distroless Image**: No shell, package manager, or extra bloat
+- **Postgres Server Optional**: Sometimes you just can't beat the simplicity of Sqlite
+- **Distroless Image**: No shell, package manager, or extra bloat to compromise you
 - **No Security Theatre**: Any "master secret key" is just a pretence at confidentiality
 
 ## Quick-Start
@@ -11,52 +11,50 @@
 ```sh
 $ docker run \
     --env DATABASE_TYPE=SqliteMemory \
-    --env ORIGIN=http://localhost:8000 \
+    --env SQLITE_FILE=/tmp/app.db
+    --env GOOGLE_CLIENT_ID=google_client_id \
+    --env GOOGLE_CLIENT_SECRET=google_client_secret \
     -p 8000:8000 \
-    ghcr.io/zalphion/feature-control:latest
+    ghcr.io/zalphion/controwl:latest
 ```
 
-## Pricing
-
-Feature Control is available with a limited free tier, or as a one-time purchase.
-A purchase entitles you to a year's worth of support and upgrades;
-extensions can be purchased at signficant discount.
-
-See [TODO](TODO) for details.
+Then navigate your browser to http://localhost:8000
 
 ## Environment Variables
 
-| Name                        | Required    | Description                                                                                                                                                             |
-| --------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ORIGIN                      | Yes         | The base URI that users will access the service with. e.g. `https://features.acme.corp:8443`                                                                            |
-| DATABASE_TYPE               | Yes         | Permitted values: `Postgresql`, `Sqlite`, and `SqliteMemory`                                                                                                            |
-| DATABASE_URI                | Conditional | Required when `DATABASE_TYPE` is `Postgresql`. Requires a virtual database to be selected; schema is optional. e.g. `postgresql://mydb:5432/corp?current_schema=public` |
-| DATABASE_USERNAME           | Conditional | Required when `DATABASE_TYPE` is `Postgresql`. Requires full control over the selected schema                                                                           |
-| DATABASE_PASSWORD           | Conditional | Required when `DATABASE_TYPE` is `Postgresql`                                                                                                                           |
-| DATABASE_PATH               | Conditional | Required when `DATABASE_TYPE` is `Sqlite`. Control location of the sqlite database file. WARNING: Should use an attached volume                                         |
-| PORT                        | No          | Port the web service will bind to. **Default**: `8000`                                                                                                                  |
-| PASSWORD_AUTHENTICATION     | No          | Prefer disabled in favour of Social Login. Permitted values: `true`, `false`. **Default**: `false`                                                                      |
-| USER_SELF_REGISTRATION      | No          | Permit users to register their own accounts. **Default**: `true`                                                                                                        |
-| SESSION_LENGTH              | No          | **ISO8601 Duration**. Length of a web session before it expires. **Default**: `P7D`                                                                                     |
-| INVITATION_RETENTION_LENGTH | No          | **ISO8601 Duration**. How long until a team invitation expires. **Default**: `P7D`                                                                                      |
-| SDK_CACHE_MAX_AGE           | No          | **ISO8601 Duration**. `max-age` cache-control directive. Higher means greater cache efficiency at the risk of larger drift. **Default**: `PT10S`                        |
-| SDK_ACTIVE_TIMEOUT          | No          | **ISO8601 Duration**. How long without contact until an SDK is considered disconnected. **Default**: `PT10M`                                                            |
-| SUPER_ADMIN_EMAILS          | No          | Give super admins privileges. e.g. `john@acme.com,jane@acme.com`                                                                                                        |
-| GOOGLE_CLIENT_ID            | No          | Enables Google Social Login                                                                                                                                             |
-| GITHUB_CLIENT_ID            | No          | Enables GitHub Social Login                                                                                                                                             |
-| GITLAB_CLIENT_ID            | No          | Enables GitLab Social Login                                                                                                                                             |
-| MICROSOFT_CLIENT_ID         | No          | Enables Microsoft Social Login                                                                                                                                          |
-| WORKER_CONCURRENCY          | No          | Limit the number of parallel worker tasks. **Default**: 8                                                                                                               |
-| GOOGLE_CLIENT_SECRET        | Conditional | Required when `GOOGLE_CLIENT_ID` is set                                                                                                                                 |
-| GITHUB_CLIENT_SECRET        | Conditional | Required when `GITHUB_CLIENT_ID` is set                                                                                                                                 |
-| GITLAB_CLIENT_SECRET        | Conditional | Required when `GITLAB_CLIENT_ID` is set                                                                                                                                 |
-| MICROSOFT_CLIENT_SECRET     | Conditional | Required when `MICROSOFT_CLIENT_ID` is set                                                                                                                              |
-| SMTP_HOST                   | Conditional | Required when `PASSWORD_AUTHENTICATION` is true. Hostname for your own SMTP server to send user management emails.                                                      |
-| SMTP_PORT                   | No          | **Default**: 25                                                                                                                                                         |
-| SMTP_TLS_MODE               | Conditional | Required when `SMTP_HOST` is set. Permitted values: `None`, `StartTls`, `SslOnConnect`.                                                                                 |
-| SMTP_FROM_ADDRESS           | Conditional | Required when `SMTP_HOST` is set. The FROM address for user management emails.                                                                                          |
-| SMTP_USERNAME               | No          | If your SMTP server requires authentication, provide the username.                                                                                                      |
-| SMTP_PASSWORD               | Conditional | Required when `SMTP_USERNAME` is set.                                                                                                                                   |
+**Note:** At least one identity provider is required.
+
+| Name                    | Required    | Description                                                                                                                                                           |
+| ----------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DATABASE_TYPE           | Yes         | Permitted values: `Postgres`, `Sqlite`, and `SqliteMemory`.                                                                                                           |
+| ORIGIN                  | No          | URI for identity provider redirects. e.g. `https://features.acme.corp:8443`. **Default**: `http://localhost:$PORT`                                                    |
+| PORT                    | No          | Port the web service will bind to. **Default**: `8000`                                                                                                                |
+| POSTGRES_URI            | Conditional | Required when `DATABASE_TYPE` is `Postgres`. Requires a virtual database to be selected; schema is optional. e.g. `postgresql://mydb:5432/corp?current_schema=public` |
+| POSTGRES_USERNAME       | Conditional | Required when `DATABASE_TYPE` is `Postgres`. Requires full control over the selected schema                                                                           |
+| POSTGRES_PASSWORD       | Conditional | Required when `DATABASE_TYPE` is `Postgres`                                                                                                                           |
+| SQLITE_FILE             | Conditional | Required when `DATABASE_TYPE` is `Sqlite`. Location of the sqlite database file. e.g. `/var/lib/controwl/app.db`                                                      |
+| SDK_CACHE_MAX_AGE       | No          | **ISO8601 Duration**. `max-age` cache-control directive. Higher means greater cache efficiency at the risk of larger drift. **Default**: `PT10S`                      |
+| GOOGLE_CLIENT_ID        | No          | Enables Google Identity Provider                                                                                                                                      |
+| GOOGLE_CLIENT_SECRET    | Conditional | Required when `GOOGLE_CLIENT_ID` is set                                                                                                                               |
+| GITHUB_CLIENT_ID        | No          | Enables GitHub Identity Provider                                                                                                                                      |
+| GITHUB_CLIENT_SECRET    | Conditional | Required when `GITHUB_CLIENT_ID` is set                                                                                                                               |
+| GITLAB_CLIENT_ID        | No          | Enables GitLab Identity Provider                                                                                                                                      |
+| GITLAB_CLIENT_SECRET    | Conditional | Required when `GITLAB_CLIENT_ID` is set                                                                                                                               |
+| MICROSOFT_CLIENT_ID     | No          | Enables Microsoft Identity Provider                                                                                                                                   |
+| MICROSOFT_CLIENT_SECRET | Conditional | Required when `MICROSOFT_CLIENT_ID` is set                                                                                                                            |
+| SESSION_LENGTH          | No          | **ISO8601 Duration**. Length of a web session before it expires. **Default**: `P7D`                                                                                   |
+| EMAIL_DOMAIN_WHITELIST  | No          | Comma-seperated list of domains to permit for user emails. e.g. `mycorp.com,acme.org`. **Default**: `NULL`                                                            |
+
+## Identity Providers
+
+At least one Identity Provider is required for login:
+
+- Google
+- GitHub
+- GitLab
+- Microsoft
+
+[TODO: Instructions](TODO)
 
 ## Database Support
 
@@ -77,15 +75,9 @@ Ensure you use a persistent volume, or you'll lose data when the container resta
 
 Only use for testing. You'll always lose data when the container restarts.
 
-## Ports & Networking
-
-| Port   | Protocol | Environment Variable | Description                    |
-| ------ | -------- | -------------------- | ------------------------------ |
-| `8000` | TCP      | `PORT`               | User HTTP traffic: Web UI, API |
-
 ## Docker Tags & Versioning
 
-Find the available docker tags in the [Github Container Repository](https://github.com/Zalphion/FeatureControl-Server/pkgs/container/feature-control).
+Find the available docker tags in the [Github Container Repository](https://github.com/Zalphion/Controwl-Server/pkgs/container/controwl).
 
 We follow [Semantic Versioning](https://semver.org/).
 
@@ -97,12 +89,35 @@ We follow [Semantic Versioning](https://semver.org/).
 
 ## Source Availability
 
-The [Dockerfile](https://github.com/Zalphion/FeatureControl-Server/blob/main/Dockerfile)
-and [Release Pipeline](https://github.com/Zalphion/FeatureControl-Server/blob/main/.github/workflows/release.yml)
-are publicly available for your inspection.  The source code of the application itself is proprietary and unavailable.
+The [Dockerfile](https://github.com/Zalphion/Controwl-Server/blob/main/Dockerfile)
+and [Release Pipeline](https://github.com/Zalphion/Controwl-Server/blob/main/.github/workflows/release.yml)
+are publicly available for your inspection. The source code of the application itself is proprietary and unavailable.
 
 ## Deployment
 
 If you're contemplating a self-hosted deployment, then we'll defer to you on all the infrastructure decisions.
 If you're unsure how to deploy a production-ready docker application, then the
-[Cloud Edition](https://cloud.featurecontrol.app) will be a better fit for you.
+[Cloud Edition](https://app.controwl.dev) will be a better fit for you.
+
+These are the components necessary for your deployment.
+
+### Container Runtime
+
+To run and manage replicas and health checks for the server.
+[Docker Container](https://github.com/Zalphion/Controwl-Server/pkgs/container/controwl).
+
+e.g. Amazon ECS, Kubernetes, Docker Compose
+
+### Load Balancer / Reverse Proxy
+
+While not strictly necessary within a private network, the server isn't designed for public reachability; it lacks TLS and security rules.
+One will also be necessary to balance load to a multi-replica deployment.
+
+e.g. AWS EC2 Application Load Balancer
+
+### Database
+
+An embedded Sqlite database is perfectly capable of serving a single-node server.
+But a Postgres RDBMS will greatly reduce the chance of accidental data-loss.
+
+e.g. Amazon RDS

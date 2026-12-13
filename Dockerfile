@@ -1,9 +1,9 @@
-FROM eclipse-temurin:25-jdk AS jdk
+FROM eclipse-temurin:27-jdk AS jdk
 
 # Build JRE with minimal modules
 RUN $JAVA_HOME/bin/jlink \
         --verbose \
-        --add-modules java.net.http,java.sql,java.naming,java.management,java.logging \
+        --add-modules java.net.http,java.sql,java.naming,java.management \
         --strip-debug \
         --no-man-pages \
         --no-header-files \
