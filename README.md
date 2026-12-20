@@ -1,10 +1,19 @@
 # Controwl
 
-> Feature Flags for Developers
+This repository is the community hub for [Controwl](https://controwl.dev).
+Rather than keep whales on speed dial and community members "managed", community interaction is developer-centric;
+looking and feeling much like an open-source project.
 
-- **Feature Flags**: with Advanced Rollout Strategies and Audiences
-- **Dynamic Config**: Keep your application subscribed to updates
-- **Low Cost**: Flat Pricing with a full-featured Free Tier
+### Community Links
+
+- [Feature Requests](https://github.com/Zalphion/Controwl-Server/issues/views/MDQ6VmlldzM5MjYw)
+- [Bug Reports](https://github.com/Zalphion/Controwl-Server/issues/views/MDQ6VmlldzQzNDc4)
+- [Planned Changes](https://github.com/Zalphion/Controwl-Server/issues/views/MDQ6VmlldzQzNDc5)
+- [Discussions and Community Support](https://github.com/Zalphion/Controwl-Server/discussions)
+
+### Premium Support
+Available with a paid subscription.
+Email controwl (at) zalphion (dot) com from your corporate email domain (when applicable).
 
 ## Editions
 
