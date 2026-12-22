@@ -10,8 +10,9 @@
 
 ```sh
 $ docker run \
-    --env DATABASE_TYPE=SqliteMemory \
-    --env SQLITE_FILE=/tmp/app.db
+    --env POSTGRES_URI=postgresql://localhost:5432/controwl
+    --env POSTGRES_USERNAME=postgres
+    --env POSTGRED_PASSWORD=letmein
     --env GOOGLE_CLIENT_ID=google_client_id \
     --env GOOGLE_CLIENT_SECRET=google_client_secret \
     -p 8000:8000 \
@@ -55,25 +56,6 @@ At least one Identity Provider is required for login:
 - Microsoft
 
 [TODO: Instructions](TODO)
-
-## Database Support
-
-### Postgresql
-
-When in doubt, use Postgres. It's required when you want:
-
-- multi-node deployments
-- application replicas for performance and reliability
-- automated backups and recovery from your RDBMS
-
-### Sqlite
-
-A simple, file-based database that's ideal for small-scale deployments.
-Ensure you use a persistent volume, or you'll lose data when the container restarts.
-
-### SqliteMemory
-
-Only use for testing. You'll always lose data when the container restarts.
 
 ## Docker Tags & Versioning
 

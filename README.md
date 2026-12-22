@@ -15,6 +15,12 @@ looking and feeling much like an open-source project.
 Available with a paid subscription.
 Email controwl (at) zalphion (dot) com from your corporate email domain (when applicable).
 
+## Documentation
+
+Currently available here as Markdown.  TBD if an SSG will be used later.
+A Github Wiki is currently not planned, as it does not support effective moderation for public contributions.
+Community contributions to this repository are welcome.
+
 ## Editions
 
 ### Cloud
@@ -32,8 +38,9 @@ or get your hands dirty right now.
 
 ```sh
 $ docker run \
-    --env DATABASE_TYPE=SqliteMemory \
-    --env SQLITE_FILE=/tmp/app.db
+    --env POSTGRES_URI=postgresql://localhost:5432/controwl
+    --env POSTGRES_USERNAME=postgres
+    --env POSTGRED_PASSWORD=letmein
     --env GOOGLE_CLIENT_ID=google_client_id \
     --env GOOGLE_CLIENT_SECRET=google_client_secret \
     -p 8000:8000 \

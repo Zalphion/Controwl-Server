@@ -26,12 +26,11 @@ COPY --from=jdk /full-jre /jre
 ARG JAR_FILE=app.jar
 COPY ${JAR_FILE} dist.jar
 
-# Native access required by sqlite
-ENTRYPOINT [ "/jre/bin/java", "--enable-native-access=ALL-UNNAMED" ]
+ENTRYPOINT [ "/jre/bin/java" ]
 CMD [ "-jar", "dist.jar" ]
 
 # Healthcheck run by the application.  Curl not available when distroless.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD [ "/jre/bin/java", "--enable-native-access=ALL-UNNAMED", "-jar", "dist.jar", "health" ]
+  CMD [ "/jre/bin/java", "-jar", "dist.jar", "health" ]
 
 EXPOSE 8000
